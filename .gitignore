@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+
+# Enrolled face data, embeddings, and attendance logs are personal data
+# generated at runtime — keep them out of version control.
+data/known_faces/*
+!data/known_faces/.gitkeep
+data/embeddings/*
+!data/embeddings/.gitkeep
+data/attendance/*
+!data/attendance/.gitkeep
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

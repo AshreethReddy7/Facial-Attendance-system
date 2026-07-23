@@ -1,0 +1,10 @@
+torch
+torchvision
+facenet-pytorch
+faiss-cpu
+gradio
+pandas
+numpy
+opencv-python
+scikit-learn
+anthropic
