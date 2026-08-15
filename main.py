@@ -1,5 +1,5 @@
 """
-Entry point: launches the Facial Attendance System's Gradio UI.
+Entry point: launches the Face Attendance System's Gradio UI.
 
 Run with:
     python main.py

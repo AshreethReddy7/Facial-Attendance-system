@@ -6,15 +6,18 @@ Usage:
     python register_face.py --name "Ashreeth Reddy" --webcam
 
 The photo (or webcam capture) should contain exactly one clear, front-facing
-view of the person's face.
+view of the person's face. Names must be unique in the database.
 """
 import argparse
+import os
 import sys
+from datetime import datetime
 
 import cv2
 from PIL import Image
 
-from src.face_embedder import FaceEmbedder
+from config import REGISTERED_FACES_DIR
+from src.face_embedding_model import FaceEmbeddingExtractor
 from src.face_database import FaceDatabase
 
 
@@ -54,22 +57,31 @@ def main():
     source.add_argument("--image", help="Path to a photo containing the person's face.")
     source.add_argument("--webcam", action="store_true", help="Capture a photo from the webcam.")
     args = parser.parse_args()
+    name = args.name.strip()
+
+    db = FaceDatabase()
+    if name in db.enrolled_names():
+        print(f"'{name}' is already registered. Names must be unique.")
+        sys.exit(1)
 
     if args.webcam:
         image = capture_from_webcam()
     else:
         image = Image.open(args.image).convert("RGB")
 
-    embedder = FaceEmbedder()
-    embedding = embedder.get_single_embedding(image)
-
+    extractor = FaceEmbeddingExtractor()
+    embedding = extractor.extract_embedding(image)
     if embedding is None:
-        print(f"No face detected for '{args.name}'. Try a clearer, front-facing photo.")
+        print(f"No face detected for '{name}'. Try a clearer, front-facing photo.")
         sys.exit(1)
 
-    db = FaceDatabase()
-    db.add_face(args.name, embedding)
-    print(f"Enrolled '{args.name}'. Database now has {len(db.enrolled_names())} unique person(s).")
+    os.makedirs(REGISTERED_FACES_DIR, exist_ok=True)
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    photo_path = os.path.join(REGISTERED_FACES_DIR, f"{name.replace(' ', '_')}_{stamp}.jpg")
+    image.save(photo_path)
+
+    db.add_face(name, embedding)
+    print(f"Enrolled '{name}'. Database now has {db.count()} person(s).")
 
 
 if __name__ == "__main__":

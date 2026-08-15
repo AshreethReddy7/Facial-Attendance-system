@@ -9,14 +9,14 @@ env/
 # Environment / secrets
 .env
 
-# Enrolled face data, embeddings, and attendance logs are personal data
+# Registered face photos, embeddings, and attendance logs are personal data
 # generated at runtime — keep them out of version control.
-data/known_faces/*
-!data/known_faces/.gitkeep
+registered_faces/*
+!registered_faces/.gitkeep
 data/embeddings/*
 !data/embeddings/.gitkeep
-data/attendance/*
-!data/attendance/.gitkeep
+attendance_records.csv
+attendance_report_*.csv
 
 # OS / editor
 .DS_Store

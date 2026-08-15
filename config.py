@@ -6,21 +6,27 @@ Keeping these in one place makes it easy to move data elsewhere
 import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(BASE_DIR, "data")
 
-KNOWN_FACES_DIR = os.path.join(DATA_DIR, "known_faces")
-EMBEDDINGS_DIR = os.path.join(DATA_DIR, "embeddings")
-ATTENDANCE_DIR = os.path.join(DATA_DIR, "attendance")
+# Registered face photos and the attendance log live at the project root,
+# matching the layout shown in the system's own "System Stats" tab.
+REGISTERED_FACES_DIR = os.path.join(BASE_DIR, "registered_faces")
+ATTENDANCE_CSV_PATH = os.path.join(BASE_DIR, "attendance_records.csv")
 
+# FAISS index + face metadata (name, registration timestamp per embedding).
+EMBEDDINGS_DIR = os.path.join(BASE_DIR, "data", "embeddings")
 FAISS_INDEX_PATH = os.path.join(EMBEDDINGS_DIR, "face_index.faiss")
-FACE_NAMES_PATH = os.path.join(EMBEDDINGS_DIR, "face_names.pkl")
-
-# Embeddings are L2-normalized, so this is a cosine-similarity threshold.
-# 1.0 = identical vectors. 0.75 is a reasonable starting point for
-# InceptionResnetV1 (vggface2) embeddings; tune based on false-match rate.
-MATCH_THRESHOLD = 0.75
+FACE_METADATA_PATH = os.path.join(EMBEDDINGS_DIR, "face_metadata.pkl")
 
 EMBEDDING_DIM = 512
 
-for _dir in (KNOWN_FACES_DIR, EMBEDDINGS_DIR, ATTENDANCE_DIR):
+# Recognition parameters, tuned as described in the project report (Table 2,
+# "Threshold Evaluation Before and After Fix"): the initial 0.15 threshold
+# let very similar-looking but different people match each other (Table 1),
+# so it was raised to 0.40, with a 0.35 backup threshold and a top-3
+# candidate search added for more reliable matching.
+MATCH_THRESHOLD = 0.40
+BACKUP_THRESHOLD = 0.35
+SEARCH_TOP_K = 3
+
+for _dir in (REGISTERED_FACES_DIR, EMBEDDINGS_DIR):
     os.makedirs(_dir, exist_ok=True)

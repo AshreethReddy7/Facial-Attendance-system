@@ -1,33 +1,40 @@
-# Facial Attendance System
+# Face Attendance System
 
-AI-powered attendance system that recognizes faces in real time and logs attendance automatically, with a retrieval-augmented (RAG) assistant for querying the attendance history in plain English.
+CNN-based facial recognition attendance system with morning/evening
+session tracking, built with MTCNN + InceptionResnetV1 face embeddings
+and a FAISS similarity index, wrapped in a 4-tab Gradio UI. Built for the
+*Facial Attendance System with CNN-RAG* B.Tech major project (St. Peter's
+Engineering College, 2024-2025).
 
 ## How it works
 
-1. **Detect + embed** — [MTCNN](https://github.com/timesler/facenet-pytorch) detects and aligns faces in a webcam frame or photo; a pretrained **InceptionResnetV1** (VGGFace2 weights) turns each face into a 512-dimensional embedding.
-2. **Match** — the embedding is compared against a **FAISS** index of enrolled faces using cosine similarity. A match above a configurable threshold identifies the person.
-3. **Log** — a match is written to a per-day CSV under `data/attendance/`, with duplicate check-ins for the same day ignored.
-4. **Query** — the RAG assistant turns attendance rows into short sentences, retrieves the ones relevant to a natural-language question (TF-IDF), and optionally summarizes them with Claude if an API key is configured.
+1. **Detect + embed** — [MTCNN](https://github.com/timesler/facenet-pytorch) detects and aligns the face in an uploaded photo; a pretrained **InceptionResnetV1** (VGGFace2 weights) turns it into a 512-dimensional embedding.
+2. **Match** — the embedding is compared against a **FAISS** index of registered faces using cosine similarity, searching the top-3 nearest candidates. A match at or above the 0.40 threshold (0.35 as a backup) identifies the person — see `config.py` and Table 2 of the project report for how these were tuned.
+3. **Log** — a match is written to `attendance_records.csv`, one row per person per day, with separate Morning/Evening check-in and check-out timestamps and a computed `Total_Hours` column.
+4. **Review** — attendance can be browsed by today, all records, a specific person, or a specific date, and `System Stats` reports database size, attendance totals, and whether each data file exists on disk.
 
 ## Tech stack
 
-`Python` · `PyTorch` · `facenet-pytorch (MTCNN + InceptionResnetV1)` · `FAISS` · `pandas` · `scikit-learn` · `Gradio` · `Anthropic API (optional)`
+`Python` · `PyTorch` · `facenet-pytorch (MTCNN + InceptionResnetV1)` · `FAISS` · `pandas` · `Gradio` · `scikit-learn` + `Anthropic API` (optional, RAG assistant module)
 
 ## Project structure
 
 ```
-facial-attendance-system/
-├── config.py                  # paths + tunable parameters
-├── main.py                    # launches the Gradio app
-├── register_face.py           # CLI to enroll a face from a photo or webcam
+Facial-Attendance-system/
+├── config.py                     # paths + tunable parameters (thresholds, dirs)
+├── main.py                       # launches the Gradio app
+├── register_face.py              # CLI to enroll a face from a photo or webcam
 ├── requirements.txt
 ├── src/
-│   ├── face_embedder.py       # MTCNN detection + InceptionResnetV1 embeddings
-│   ├── face_database.py       # FAISS-backed store of enrolled faces
-│   ├── attendance_manager.py  # CSV-based attendance logging
-│   ├── rag_assistant.py       # TF-IDF retrieval + optional LLM summarization
-│   └── app.py                 # Gradio UI (4 tabs)
-└── data/                      # enrolled faces, FAISS index, attendance logs (gitignored)
+│   ├── face_embedding_model.py   # MTCNN detection + InceptionResnetV1 embeddings
+│   ├── face_database.py          # FAISS-backed store of registered faces
+│   ├── attendance_manager.py     # CSV attendance logging (morning/evening sessions)
+│   ├── rag_assistant.py          # TF-IDF retrieval + optional LLM summarization
+│   └── app.py                    # Gradio UI — Register New Face / Take Attendance /
+│                                  # View Attendance Records / System Stats
+├── registered_faces/             # enrolled face photos (gitignored)
+├── attendance_records.csv        # attendance log (gitignored)
+└── data/embeddings/              # FAISS index + face metadata (gitignored)
 ```
 
 ## Setup
@@ -43,7 +50,7 @@ venv\Scripts\activate        # Windows
 pip install -r requirements.txt
 ```
 
-Optional — enable LLM-generated answers in the assistant tab instead of raw retrieved records:
+Optional — enable LLM-generated answers from the RAG assistant module instead of raw retrieved records:
 
 ```bash
 set ANTHROPIC_API_KEY=your-key-here     # Windows
@@ -52,25 +59,31 @@ set ANTHROPIC_API_KEY=your-key-here     # Windows
 
 ## Usage
 
-**Enroll a face** (from the command line, or from the "Register Face" tab in the UI):
-
-```bash
-python register_face.py --name "Ashreeth Reddy" --webcam
-# or: python register_face.py --name "Ashreeth Reddy" --image photo.jpg
-```
-
 **Launch the app:**
 
 ```bash
 python main.py
 ```
 
-This opens a local Gradio UI with four tabs: mark attendance from a webcam/photo, register a new face, browse the attendance log by date, and ask the assistant natural-language questions like *"Who was present on 2026-07-20?"*
+This opens a local Gradio UI with four tabs:
+
+- **Register New Face** — upload a photo, enter and confirm the person's name, register.
+- **Take Attendance** — upload a photo; the system recognizes the face and logs a morning or evening check-in/out (Auto/Morning/Evening).
+- **View Attendance Records** — browse today's attendance, all records, a specific person, or a specific date.
+- **System Stats** — registered person/embedding counts, attendance totals, and data-file persistence status.
+
+**Enroll from the command line instead:**
+
+```bash
+python register_face.py --name "Ashreeth Reddy" --webcam
+# or: python register_face.py --name "Ashreeth Reddy" --image photo.jpg
+```
 
 ## Notes
 
-- The match threshold (`MATCH_THRESHOLD` in `config.py`) trades off false accepts vs. false rejects — tune it against your own enrollment photos.
-- Enrolled face data and attendance logs are personal data and are gitignored by default; they live only in your local `data/` folder.
+- `MATCH_THRESHOLD` / `BACKUP_THRESHOLD` / `SEARCH_TOP_K` in `config.py` control recognition — tune against your own enrollment photos if you see false accepts/rejects.
+- `src/rag_assistant.py` implements the RAG design from the project report (Chapter 5.3) but isn't wired into the main UI, since the report's own screenshots show four tabs without a chat/assistant tab. It works standalone (`RAGAssistant().answer("...")`) and can be added as a fifth tab if wanted.
+- Registered face photos and attendance logs are personal data and are gitignored by default; they live only in your local `registered_faces/` folder and `attendance_records.csv`.
 
 ## Author
 
