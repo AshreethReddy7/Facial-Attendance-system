@@ -48,7 +48,14 @@ venv\Scripts\activate        # Windows
 # source venv/bin/activate   # macOS/Linux
 
 pip install -r requirements.txt
+pip install facenet-pytorch --no-deps
 ```
+
+`facenet-pytorch`'s published metadata still pins `torch<2.3.0` and
+`numpy<2.0.0` (from before Python 3.13 existed), which breaks a plain
+`pip install -r requirements.txt` on newer Python — hence the separate
+`--no-deps` install above. Its actual code works fine with modern
+torch/numpy; only the packaging metadata is stale.
 
 Optional — enable LLM-generated answers from the RAG assistant module instead of raw retrieved records:
 

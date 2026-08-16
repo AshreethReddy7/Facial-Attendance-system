@@ -1,6 +1,13 @@
+# facenet-pytorch's published metadata still pins torch<2.3.0 and
+# numpy<2.0.0 (pre-dating Python 3.13), which breaks a plain
+# `pip install -r requirements.txt`. Install it separately, after
+# everything below, with --no-deps:
+#
+#   pip install -r requirements.txt
+#   pip install facenet-pytorch --no-deps
+#
 torch
 torchvision
-facenet-pytorch
 faiss-cpu
 gradio
 pandas
