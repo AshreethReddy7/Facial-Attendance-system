@@ -31,7 +31,8 @@ Facial-Attendance-system/
 │   ├── attendance_manager.py     # CSV attendance logging (morning/evening sessions)
 │   ├── rag_assistant.py          # TF-IDF retrieval + optional LLM summarization
 │   └── app.py                    # Gradio UI — Register New Face / Take Attendance /
-│                                  # View Attendance Records / System Stats
+│                                  # View Attendance Records / System Stats /
+│                                  # Ask Assistant
 ├── registered_faces/             # enrolled face photos (gitignored)
 ├── attendance_records.csv        # attendance log (gitignored)
 └── data/embeddings/              # FAISS index + face metadata (gitignored)
@@ -72,12 +73,13 @@ set ANTHROPIC_API_KEY=your-key-here     # Windows
 python main.py
 ```
 
-This opens a local Gradio UI with four tabs:
+This opens a local Gradio UI with five tabs:
 
 - **Register New Face** — upload a photo, enter and confirm the person's name, register.
 - **Take Attendance** — upload a photo; the system recognizes the face and logs a morning or evening check-in/out (Auto/Morning/Evening).
 - **View Attendance Records** — browse today's attendance, all records, a specific person, or a specific date.
 - **System Stats** — registered person/embedding counts, attendance totals, and data-file persistence status.
+- **Ask Assistant** — ask questions about attendance in plain language (e.g. "Who checked in late this week?"); retrieval-augmented over the attendance records (report Chapter 5.3).
 
 **Enroll from the command line instead:**
 
@@ -89,7 +91,7 @@ python register_face.py --name "Ashreeth Reddy" --webcam
 ## Notes
 
 - `MATCH_THRESHOLD` / `BACKUP_THRESHOLD` / `SEARCH_TOP_K` in `config.py` control recognition — tune against your own enrollment photos if you see false accepts/rejects.
-- `src/rag_assistant.py` implements the RAG design from the project report (Chapter 5.3) but isn't wired into the main UI, since the report's own screenshots show four tabs without a chat/assistant tab. It works standalone (`RAGAssistant().answer("...")`) and can be added as a fifth tab if wanted.
+- The **Ask Assistant** tab works without any setup (it shows the matching attendance records directly). Set an `ANTHROPIC_API_KEY` environment variable for it to summarize those records in natural language via Claude instead.
 - Registered face photos and attendance logs are personal data and are gitignored by default; they live only in your local `registered_faces/` folder and `attendance_records.csv`.
 
 ## Author

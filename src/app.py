@@ -1,12 +1,14 @@
 """
 Gradio UI for the Face Attendance System.
 
-Four tabs, matching the interface shown in the project report
-(Figs. 4.3-4.6):
+Five tabs. The first four match the interface shown in the project report
+(Figs. 4.3-4.6); the fifth realizes the RAG module described in the
+report's Chapter 5.3, which wasn't shown in those screenshots:
   1. Register New Face       - enroll a person by name + photo
   2. Take Attendance         - recognize a face and log a session check-in/out
   3. View Attendance Records - browse and filter logged attendance
   4. System Stats            - database, attendance, and persistence status
+  5. Ask Assistant           - natural-language Q&A over attendance records (RAG)
 """
 import os
 from datetime import datetime
@@ -25,10 +27,12 @@ from config import (
 from src.face_embedding_model import FaceEmbeddingExtractor
 from src.face_database import FaceDatabase
 from src.attendance_manager import AttendanceManager
+from src.rag_assistant import RAGAssistant
 
 extractor = FaceEmbeddingExtractor()
 db = FaceDatabase()
 attendance = AttendanceManager()
+rag_assistant = RAGAssistant(attendance)
 
 
 def _save_registered_photo(name: str, image: Image.Image) -> str:
@@ -99,6 +103,13 @@ def view_records(view_type, person_name, specific_date):
     else:  # "All Records"
         df = attendance.get_attendance_records()
     return df
+
+
+def ask_assistant(query):
+    """Answer a natural-language question about attendance records (RAG)."""
+    if not query or not query.strip():
+        return 'Ask a question about attendance, e.g. "How many hours did Ashreeth work today?"'
+    return rag_assistant.answer(query.strip())
 
 
 def system_stats():
@@ -215,6 +226,26 @@ def build_app() -> gr.Blocks:
             stats_out = gr.Markdown()
             stats_btn.click(system_stats, outputs=stats_out)
             demo.load(system_stats, outputs=stats_out)
+
+        with gr.Tab("Ask Assistant"):
+            gr.Markdown("**Ask questions about attendance records in plain language**")
+            with gr.Row():
+                with gr.Column():
+                    query_box = gr.Textbox(
+                        label="Your Question",
+                        placeholder="e.g. How many hours did Ashreeth work today?",
+                        lines=2,
+                    )
+                    ask_btn = gr.Button("Ask", variant="primary")
+                with gr.Column():
+                    answer_box = gr.Textbox(label="Answer", lines=8)
+            ask_btn.click(ask_assistant, inputs=query_box, outputs=answer_box)
+            gr.Markdown(
+                "*Retrieves the most relevant attendance records with TF-IDF and, if an "
+                "ANTHROPIC_API_KEY environment variable is set, asks Claude to summarize "
+                "them in plain language. Without a key, the matching records are shown "
+                "directly instead.*"
+            )
 
         gr.Markdown("---\n*Face Attendance System v1.0 | Built with CNN + FAISS + Gradio*")
 

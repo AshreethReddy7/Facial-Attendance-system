@@ -11,10 +11,9 @@ produce a natural-language answer; without a key, the retrieved records
 are returned directly, so the assistant still works fully offline end to
 end.
 
-Note: this module implements the RAG design described in the report, but
-— matching the four tabs actually shown in the report's screenshots
-(Figs. 4.3-4.6) — it isn't wired into src/app.py's UI. It's available to
-use standalone (see answer() below) or to add as a fifth tab if wanted.
+Wired into src/app.py as a fifth "Ask Assistant" tab, realizing the RAG
+module described in the report's Chapter 5.3 (not shown in the report's
+own screenshots, which only covered the first four tabs).
 """
 import os
 
