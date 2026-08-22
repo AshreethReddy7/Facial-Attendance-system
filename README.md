@@ -1,58 +1,122 @@
-# Facial Attendance System
+# \# Face Attendance System
 
-## One-time setup
+# 
 
-Use **Python 3.11** on Windows. From this folder, run:
+# An AI-powered face attendance system built with Python, CNN-based face embeddings, FAISS, Gradio, and a RAG-based attendance assistant.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
-```
+# 
 
-Or double-click `setup.bat`.
+# \## Features
 
-The setup creates `venv` and installs the pinned versions of PyTorch, FaceNet, FAISS, Gradio, pandas, and the other required packages.
+# 
 
-## Start the application
+# \- Face registration with a person's name
 
-Every time you reopen VS Code, run:
+# \- CNN-based face embedding extraction
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\run.ps1
-```
+# \- FAISS-based face similarity search
 
-Or double-click `run.bat`.
+# \- Automatic face recognition
 
-The browser opens at http://127.0.0.1:7860.
+# \- Morning and evening attendance sessions
 
-## Project structure
+# \- Attendance record management
 
-```text
-main.py                 Stable application entry point
-setup.ps1 / setup.bat   One-time environment setup
-run.ps1 / run.bat       Start the application
-config.py               Paths and recognition settings
-src/app.py              Original tab-based Gradio UI and callbacks
-src/face_database.py    FAISS face storage
-src/face_embedding_model.py  Face detection and embeddings
-src/attendance_manager.py    CSV attendance storage
-src/rag_assistant.py    Offline TF-IDF assistant, optional Anthropic API
-registered_faces/       Saved registration photos
-data/embeddings/       FAISS index and metadata
-```
+# \- Attendance dashboard
 
-Do not run `src/modern_app.py`. The supported UI is `src/app.py`, launched only through `main.py`.
+# \- Registered face management
 
-## If setup fails
+# \- Attendance statistics
 
-Check that Python 3.11 is installed:
+# \- Natural-language attendance queries using the RAG assistant
 
-```powershell
-py -3.11 --version
-```
+# \- Local storage of face data and attendance records
 
-If you previously created a broken environment, remove only the project `venv` folder and run setup again:
+# \- Modern Gradio web interface
 
-```powershell
-Remove-Item -Recurse -Force .\venv
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
-```
+# 
+
+# \## Technologies
+
+# 
+
+# \- Python
+
+# \- Gradio
+
+# \- FastAPI
+
+# \- Starlette
+
+# \- Jinja2
+
+# \- Pandas
+
+# \- PIL
+
+# \- FAISS
+
+# \- CNN / Deep Learning
+
+# \- RAG (Retrieval-Augmented Generation)
+
+# 
+
+# \## Project Structure
+
+# 
+
+# ```text
+
+# Facial-Attendance-system/
+
+# │
+
+# ├── main.py
+
+# ├── requirements.txt
+
+# ├── README.md
+
+# ├── .gitignore
+
+# ├── run.bat
+
+# ├── run.ps1
+
+# ├── setup.bat
+
+# ├── setup.ps1
+
+# │
+
+# ├── config.py
+
+# │
+
+# ├── src/
+
+# │   ├── app.py
+
+# │   ├── modern\_app.py
+
+# │   ├── face\_database.py
+
+# │   ├── face\_embedding\_model.py
+
+# │   ├── attendance\_manager.py
+
+# │   └── rag\_assistant.py
+
+# │
+
+# ├── registered\_faces/
+
+# ├── data/
+
+# │   └── embeddings/
+
+# │
+
+# └── attendance\_records.csv
+
