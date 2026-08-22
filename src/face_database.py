@@ -79,3 +79,32 @@ class FaceDatabase:
             if 0 <= idx < len(self.metadata) and score >= threshold:
                 return self.metadata[idx]["name"], float(score)
         return None
+
+    def list_registered(self):
+        """Returns [{'name': ..., 'registered_at': ...}, ...], newest first."""
+        return sorted(self.metadata, key=lambda m: m["registered_at"], reverse=True)
+
+    def remove_face(self, name: str) -> int:
+        """
+        Removes every embedding registered under `name`. Returns the number
+        of embeddings removed (0 if the name wasn't found).
+
+        Rebuilds the FAISS index from the remaining embeddings rather than
+        using FAISS's in-place removal — simpler to get right, and at this
+        database's scale (tens to low hundreds of faces) the cost is
+        negligible.
+        """
+        keep = [i for i, m in enumerate(self.metadata) if m["name"] != name]
+        removed = len(self.metadata) - len(keep)
+        if removed == 0:
+            return 0
+
+        new_index = faiss.IndexFlatIP(EMBEDDING_DIM)
+        if keep:
+            vectors = np.vstack([self.index.reconstruct(i) for i in keep]).astype("float32")
+            new_index.add(vectors)
+
+        self.index = new_index
+        self.metadata = [self.metadata[i] for i in keep]
+        self.save()
+        return removed

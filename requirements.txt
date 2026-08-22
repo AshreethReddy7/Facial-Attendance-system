@@ -1,18 +1,12 @@
-# facenet-pytorch's published metadata still pins torch<2.3.0 and
-# numpy<2.0.0 (pre-dating Python 3.13), which breaks a plain
-# `pip install -r requirements.txt`. Install it separately, after
-# everything below, with --no-deps:
-#
-#   pip install -r requirements.txt
-#   pip install facenet-pytorch --no-deps
-#
-torch
-torchvision
-faiss-cpu
-gradio
-pandas
-numpy
-opencv-python
-scikit-learn
-anthropic
-requests
+# Core runtime dependencies for Python 3.11 on Windows.
+torch==2.2.2
+torchvision==0.17.2
+numpy==1.26.4
+pandas==2.2.2
+Pillow==10.4.0
+faiss-cpu==1.8.0.post1
+gradio==4.44.1
+scikit-learn==1.5.1
+opencv-python==4.10.0.84
+anthropic==0.34.2
+requests==2.32.3
